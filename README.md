@@ -10,6 +10,9 @@ dans le cadre d'un apprentissage autodidacte en data science.
   récupérées via l'API NASA POWER (power.larc.nasa.gov) pour les
   coordonnées de Ouagadougou (12.37°N, 1.52°W).
 - Indice ENSO : ONI (Oceanic Niño Index) de la NOAA (cpc.ncep.noaa.gov).
+- Températures de l'Atlantique tropical : indices TNA et TSA (NOAA PSL).
+- Vérification des pluies : CHIRPS v2 (UCSB, via l'IRI) et station de
+  Ouagadougou (GHCN-Daily, NOAA).
 
 ## Méthodologie
 1. Récupération des données via l'API NASA POWER et de l'indice ENSO (NOAA)
@@ -21,8 +24,13 @@ dans le cadre d'un apprentissage autodidacte en data science.
 5. Évaluation : validation chronologique (chaque année de 2001 à 2024 est
    prédite à partir des seules années précédentes) et leave-one-out, avec
    comparaison à une référence naïve (moyenne des années d'entraînement)
+6. Vérification de la hausse des pluies après 2010 avec CHIRPS et la station
+7. Prévision du cumul de juin à septembre à partir des indices océaniques de
+   mars à mai (Atlantique et ENSO)
 
 ## Résultats
+
+### Prévision du cumul annuel
 
 | Modèle | MAE chronologique (mm) | R² chronologique | MAE leave-one-out (mm) | R² leave-one-out |
 |---|---|---|---|---|
@@ -39,32 +47,56 @@ suivante est quasi nulle (0,04).
 la régression linéaire est de 136 mm avec un entraînement depuis 1981, contre
 131 mm depuis 2000.
 
-**Le niveau des pluies change après 2010** : 690 à 770 mm par an en moyenne
-selon la décennie jusqu'en 2010, environ 930 mm sur 2011-2024. À confirmer avec
-des relevés de stations, car NASA POWER fournit des estimations et non des
-mesures au sol.
+### La hausse des pluies après 2010 est-elle réelle ?
+
+Hausse moyenne entre 1981-2010 et 2011-2024, de juin à septembre :
+
+| Source | Hausse | Intervalle à 95 % |
+|---|---|---|
+| NASA POWER, cumul | +30 % | +17 à +43 % |
+| CHIRPS, cumul | +16 % | +8 à +25 % |
+| NASA POWER, jours mesurés par la station | +33 % | +18 à +50 % |
+| Station, jours mesurés | +24 % | +3 à +50 % |
+
+La hausse apparaît dans les trois sources, mais son ampleur est incertaine et
+NASA POWER la surestime peut-être. La station ne transmet qu'environ un jour sur
+deux, d'où la comparaison sur les seuls jours mesurés.
+
+### Prévision du cumul de juin à septembre
+
+Validation chronologique sur 2001-2024 :
+
+| Modèle | MAE NASA POWER (mm) | R² NASA POWER | MAE CHIRPS (mm) | R² CHIRPS |
+|---|---|---|---|---|
+| Moyenne naïve | 132 | -0,31 | 78 | -0,67 |
+| Moyenne des 10 dernières années | 116 | 0,13 | 66 | -0,04 |
+| Tendance seule | 111 | 0,20 | 66 | 0,05 |
+| Régression, indices océaniques | 121 | -0,20 | 76 | -0,67 |
+| Régression, indices + tendance | 117 | 0,07 | 67 | 0,02 |
+| Random Forest, indices océaniques | 126 | -0,22 | 78 | -0,79 |
 
 ## Conclusion
-Aucun modèle n'atteint une performance exploitable : en validation
-chronologique, tous les R² sont négatifs. La régression linéaire fait un peu
-mieux que la moyenne naïve, surtout parce qu'elle suit le changement de niveau
-des pluies. Une fois la tendance retirée, le cumul d'une année ne dit presque
-rien du suivant.
+Aucun modèle n'atteint une performance exploitable. Les pluies ont augmenté
+après 2010, et une simple droite de tendance fait mieux que les modèles basés
+sur les indices océaniques. La variabilité d'une année à l'autre reste non
+expliquée par les variables testées.
 
-Avec 43 observations annuelles, ces résultats ne prouvent pas que l'ENSO est
-sans effet sur la pluie à Ouagadougou. Ils montrent que cet indice, pris seul en
-fin d'année précédente, ne suffit pas à prévoir le cumul annuel.
+Avec 43 ou 44 observations annuelles, ces résultats ne prouvent pas que l'ENSO ou
+l'Atlantique sont sans effet sur la pluie à Ouagadougou. Ils montrent que ces
+indices, utilisés simplement, ne suffisent pas à la prévoir en un seul point.
 
 ## Pistes d'amélioration
-- Comparer NASA POWER à des relevés de stations ou à d'autres produits (CHIRPS)
-- Ajouter les températures de surface de l'Atlantique tropical
-- Prédire le cumul de juin à septembre à partir d'indices du printemps
+- Prédire la pluie moyenne sur une région (Sahel central) plutôt qu'en un seul point, ce qui réduit le bruit local
+- Obtenir les relevés complets de l'agence météorologique nationale (ANAM)
 - Passer à une échelle mensuelle, en prédisant les écarts à la moyenne de chaque mois
 
 ## Structure du dépôt
 - `notebook.ipynb` : analyse complète
 - `data/nasa_power_ouagadougou_1981_2024.csv` : copie locale des données NASA POWER
 - `data/oni_noaa.csv` : copie locale de l'indice ENSO (ONI)
+- `data/atlantique_tna_tsa.csv` : indices mensuels de l'Atlantique tropical
+- `data/chirps_ouagadougou_1981_2024.csv` : pluies mensuelles CHIRPS
+- `data/station_ouagadougou_1981_2024.csv` : pluies journalières de la station
 - `requirements.txt` : dépendances
 - `README.md` : ce fichier
 
