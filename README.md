@@ -13,6 +13,8 @@ dans le cadre d'un apprentissage autodidacte en data science.
 - Températures de l'Atlantique tropical : indices TNA et TSA (NOAA PSL).
 - Vérification des pluies : CHIRPS v2 (UCSB, via l'IRI) et station de
   Ouagadougou (GHCN-Daily, NOAA).
+- Historique long depuis 1951 : GPCC v2022 (DWD) et CRU TS 4.10 (Université
+  d'East Anglia, licence ODbL).
 
 ## Méthodologie
 1. Récupération des données via l'API NASA POWER et de l'indice ENSO (NOAA)
@@ -28,6 +30,7 @@ dans le cadre d'un apprentissage autodidacte en data science.
 7. Prévision du cumul de juin à septembre à partir des indices océaniques de
    mars à mai (Atlantique et ENSO)
 8. Même prévision sur la pluie moyenne du Sahel central (11-16°N, 5°W-5°E)
+9. Historique long du Sahel central depuis 1951 : effet de l'ENSO et prévision
 
 ## Résultats
 
@@ -99,20 +102,53 @@ Un lien avec l'ENSO apparaît pendant la saison : la corrélation entre la pluie
 l'ONI de juillet-septembre est de -0,27 (NASA POWER) et -0,28 (CHIRPS), juste
 sous le seuil de significativité. L'ONI de mars-mai ne montre pas ce lien.
 
+### Historique long depuis 1951 (Sahel central)
+
+**L'effet de l'ENSO se confirme, mais il est faible.** Corrélation entre la pluie de
+juin à septembre et l'ONI de juillet-septembre (p-values approximatives) :
+
+| Mesure | GPCC (1951-2020) | CRU (1951-2024) |
+|---|---|---|
+| Variations d'une année à l'autre | -0,34 (p = 0,004) | -0,41 (p = 0,0003) |
+| Sans tendance linéaire | -0,22 (p = 0,07) | -0,23 (p = 0,05) |
+
+Les années El Niño tendent à être plus sèches. Le lien est du même ordre sur
+1951-1980 et depuis 1981.
+
+**Il n'améliore pas la prévision.** Validation chronologique à partir de 1981, avec
+un entraînement depuis 1951 :
+
+| Modèle | MAE GPCC (mm) | R² GPCC | MAE CRU (mm) | R² CRU |
+|---|---|---|---|---|
+| Moyenne naïve | 60 | -0,22 | 63 | -0,21 |
+| Tendance seule | 68 | -0,60 | 74 | -0,63 |
+| Moyenne des 10 dernières années | 51 | 0,04 | 53 | 0,12 |
+| Régression, indices de printemps | 60 | -0,36 | 63 | -0,33 |
+| 10 ans + indices de printemps | 54 | -0,15 | 57 | -0,06 |
+| 10 ans + ENSO parfaitement prévu (théorique) | 51 | -0,03 | 53 | 0,08 |
+
+**La hausse après 2010 est surtout un retour vers le niveau d'avant la sécheresse.**
+Les pluies ont baissé des années 1950 aux années 1980, puis sont remontées, sans
+retrouver le niveau de 1951-1960 dans GPCC et CRU (526 contre 592 mm et 565
+contre 634 mm en 2011-2020).
+
+**Limites :** GPCC, CRU et CHIRPS partagent une partie de leurs stations. Le nombre
+de stations GPCC dans la zone passe de plus de 200 dans les années 1980 à une
+quinzaine après 2010 : les années récentes sont moins fiables.
+
 ## Conclusion
 Aucun modèle n'atteint une performance exploitable, ni à Ouagadougou ni sur le
-Sahel central. Les pluies ont augmenté après 2010, et des références simples
-(droite de tendance, moyenne des 10 dernières années) font au moins aussi bien
-que les modèles basés sur les indices océaniques. La variabilité d'une année à
-l'autre reste en grande partie non expliquée par les variables testées.
+Sahel central. La moyenne des 10 dernières années est la référence la plus solide :
+elle suit les longues périodes sèches et humides. La droite de tendance, bonne
+depuis 1981, échoue dès qu'on remonte à 1951.
 
-Avec 43 ou 44 observations annuelles, ces résultats ne prouvent pas que l'ENSO ou
-l'Atlantique sont sans effet sur la pluie. Ils montrent que ces indices, connus
-avant la saison et utilisés simplement, ne suffisent pas à la prévoir.
+L'ENSO a bien un effet sur la pluie du Sahel central, visible sur 70 ans, mais il
+n'explique qu'une petite partie des variations. Même parfaitement prévu, il ne
+suffirait pas à améliorer la prévision avec les modèles testés ici.
 
 ## Pistes d'amélioration
-- Utiliser des prévisions d'ENSO pour juillet-septembre plutôt que sa valeur au printemps
-- Allonger l'historique avec des données de pluie remontant avant 1981 (GPCC, CRU)
+- Comparer à des prévisions saisonnières existantes (Copernicus C3S, NMME)
+- Tester d'autres facteurs connus de la mousson, comme la température de la Méditerranée
 - Obtenir les relevés complets de l'agence météorologique nationale (ANAM)
 
 ## Structure du dépôt
@@ -123,6 +159,7 @@ avant la saison et utilisés simplement, ne suffisent pas à la prévoir.
 - `data/chirps_ouagadougou_1981_2024.csv` : pluies mensuelles CHIRPS
 - `data/station_ouagadougou_1981_2024.csv` : pluies journalières de la station
 - `data/sahel_central_1981_2024.csv` : pluies mensuelles moyennes du Sahel central
+- `data/sahel_central_gpcc_cru_1951_2024.csv` : pluies mensuelles GPCC et CRU du Sahel central
 - `requirements.txt` : dépendances
 - `README.md` : ce fichier
 
