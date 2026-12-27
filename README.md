@@ -11,10 +11,11 @@ dans le cadre d'un apprentissage autodidacte en data science.
   coordonnées de Ouagadougou (12.37°N, 1.52°W).
 - Indice ENSO : ONI (Oceanic Niño Index) de la NOAA (cpc.ncep.noaa.gov).
 - Températures de l'Atlantique tropical : indices TNA et TSA (NOAA PSL).
-- Vérification des pluies : CHIRPS v2 (UCSB, via l'IRI) et station de
+- Vérification des pluies : CHIRPS v2 (UCSB) et station de
   Ouagadougou (GHCN-Daily, NOAA).
 - Historique long depuis 1951 : GPCC v2022 (DWD) et CRU TS 4.10 (Université
   d'East Anglia, licence ODbL).
+- Prévisions saisonnières : NMME (NOAA CPC), lancées début juin, 1982-2025.
 
 ## Méthodologie
 1. Récupération des données via l'API NASA POWER et de l'indice ENSO (NOAA)
@@ -31,6 +32,7 @@ dans le cadre d'un apprentissage autodidacte en data science.
    mars à mai (Atlantique et ENSO)
 8. Même prévision sur la pluie moyenne du Sahel central (11-16°N, 5°W-5°E)
 9. Historique long du Sahel central depuis 1951 : effet de l'ENSO et prévision
+10. Comparaison avec les prévisions saisonnières NMME
 
 ## Résultats
 
@@ -58,7 +60,7 @@ Hausse moyenne entre 1981-2010 et 2011-2024, de juin à septembre :
 | Source | Hausse | Intervalle à 95 % |
 |---|---|---|
 | NASA POWER, cumul | +30 % | +17 à +43 % |
-| CHIRPS, cumul | +16 % | +8 à +25 % |
+| CHIRPS, cumul | +17 % | +9 à +25 % |
 | NASA POWER, jours mesurés par la station | +33 % | +18 à +50 % |
 | Station, jours mesurés | +24 % | +3 à +50 % |
 
@@ -72,12 +74,12 @@ Validation chronologique sur 2001-2024 :
 
 | Modèle | MAE NASA POWER (mm) | R² NASA POWER | MAE CHIRPS (mm) | R² CHIRPS |
 |---|---|---|---|---|
-| Moyenne naïve | 132 | -0,31 | 78 | -0,67 |
-| Moyenne des 10 dernières années | 116 | 0,13 | 66 | -0,04 |
-| Tendance seule | 111 | 0,20 | 66 | 0,05 |
-| Régression, indices océaniques | 121 | -0,20 | 76 | -0,67 |
-| Régression, indices + tendance | 117 | 0,07 | 67 | 0,02 |
-| Random Forest, indices océaniques | 126 | -0,22 | 78 | -0,79 |
+| Moyenne naïve | 132 | -0,31 | 79 | -0,73 |
+| Moyenne des 10 dernières années | 116 | 0,13 | 64 | -0,01 |
+| Tendance seule | 111 | 0,20 | 65 | 0,09 |
+| Régression, indices océaniques | 121 | -0,20 | 80 | -0,78 |
+| Régression, indices + tendance | 117 | 0,07 | 66 | 0,04 |
+| Random Forest, indices océaniques | 126 | -0,22 | 85 | -1,10 |
 
 ### Prévision sur le Sahel central
 
@@ -91,10 +93,10 @@ chronologique sur 2001-2024 :
 | Tendance seule | 63 (11 %) | 0,24 | 42 (8 %) | -0,04 |
 | Régression, indices océaniques | 78 (13 %) | -0,17 | 39 (7 %) | -0,37 |
 | Régression, indices + tendance | 66 (11 %) | 0,17 | 44 (8 %) | -0,09 |
-| Random Forest, indices océaniques | 78 (13 %) | -0,16 | 43 (8 %) | -0,45 |
+| Random Forest, indices océaniques | 78 (13 %) | -0,16 | 43 (8 %) | -0,46 |
 
 L'erreur relative est plus faible qu'à Ouagadougou (11 % contre 16 % avec
-NASA POWER, 7 % contre 10 % avec CHIRPS), surtout parce que la pluie moyenne
+NASA POWER, 7 % contre 9 % avec CHIRPS), surtout parce que la pluie moyenne
 d'une région varie moins d'une année à l'autre. Les indices océaniques de
 printemps ne battent toujours pas les références simples.
 
@@ -136,6 +138,27 @@ contre 634 mm en 2011-2020).
 de stations GPCC dans la zone passe de plus de 200 dans les années 1980 à une
 quinzaine après 2010 : les années récentes sont moins fiables.
 
+### Comparaison avec les prévisions saisonnières NMME
+
+Le NMME réunit plusieurs modèles climatiques américains et canadiens. L'indice
+utilisé est la probabilité d'une saison plus humide que la normale moins celle
+d'une saison plus sèche, sur le Sahel central, dans les prévisions de début juin.
+Validation chronologique à partir de 2001 :
+
+| Prévision | MAE GPCC (mm) | R² GPCC | MAE CRU (mm) | R² CRU |
+|---|---|---|---|---|
+| Moyenne naïve | 38 | -0,04 | 45 | -0,07 |
+| Moyenne des 10 dernières années | 40 | -0,05 | 45 | -0,04 |
+| NMME mensuel | 41 | -0,25 | 49 | -0,20 |
+| NMME saisonnier | 38 | -0,11 | 46 | -0,10 |
+| 10 ans + NMME mensuel | 39 | 0,07 | 43 | 0,05 |
+| 10 ans + NMME saisonnier | 38 | 0,13 | 43 | 0,07 |
+
+**NMME capte la remontée des pluies, mais mal les variations d'une année à
+l'autre** : avec CRU, la corrélation passe de 0,42 à 0,15 une fois la tendance
+retirée (indice mensuel). Le gain sur la moyenne des 10 dernières années est de
+1 à 3 mm et n'est pas statistiquement établi.
+
 ## Conclusion
 Aucun modèle n'atteint une performance exploitable, ni à Ouagadougou ni sur le
 Sahel central. La moyenne des 10 dernières années est la référence la plus solide :
@@ -146,8 +169,13 @@ L'ENSO a bien un effet sur la pluie du Sahel central, visible sur 70 ans, mais i
 n'explique qu'une petite partie des variations. Même parfaitement prévu, il ne
 suffirait pas à améliorer la prévision avec les modèles testés ici.
 
+Les prévisions saisonnières NMME, issues de modèles climatiques complets, font à
+peine mieux. La difficulté vient donc surtout de la faible prévisibilité de la pluie
+dans cette zone, pas seulement de la simplicité des modèles de ce projet.
+
 ## Pistes d'amélioration
-- Comparer à des prévisions saisonnières existantes (Copernicus C3S, NMME)
+- Comparer aux prévisions saisonnières européennes (Copernicus C3S)
+- Prédire une probabilité de saison sèche ou humide plutôt qu'un cumul en mm
 - Tester d'autres facteurs connus de la mousson, comme la température de la Méditerranée
 - Obtenir les relevés complets de l'agence météorologique nationale (ANAM)
 
@@ -156,10 +184,11 @@ suffirait pas à améliorer la prévision avec les modèles testés ici.
 - `data/nasa_power_ouagadougou_1981_2024.csv` : copie locale des données NASA POWER
 - `data/oni_noaa.csv` : copie locale de l'indice ENSO (ONI)
 - `data/atlantique_tna_tsa.csv` : indices mensuels de l'Atlantique tropical
-- `data/chirps_ouagadougou_1981_2024.csv` : pluies mensuelles CHIRPS
+- `data/chirps_juin_septembre_1981_2024.csv` : pluies CHIRPS de juin à septembre, à Ouagadougou et sur le Sahel central
 - `data/station_ouagadougou_1981_2024.csv` : pluies journalières de la station
-- `data/sahel_central_1981_2024.csv` : pluies mensuelles moyennes du Sahel central
+- `data/nasa_power_sahel_central_1981_2024.csv` : pluies mensuelles NASA POWER du Sahel central
 - `data/sahel_central_gpcc_cru_1951_2024.csv` : pluies mensuelles GPCC et CRU du Sahel central
+- `data/nmme_juin_sahel_central_1982_2025.csv` : prévisions NMME de début juin sur le Sahel central
 - `requirements.txt` : dépendances
 - `README.md` : ce fichier
 
