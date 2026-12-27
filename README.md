@@ -1,5 +1,35 @@
 # Prédiction du cumul pluviométrique annuel — Ouagadougou
 
+## En bref
+
+**Question :** peut-on prévoir la pluie d'une année à Ouagadougou, ou d'une saison
+des pluies au Sahel central, à partir de données climatiques publiques ?
+
+**Réponse :** pas de façon exploitable avec les méthodes testées. Aucun modèle ne
+bat nettement une référence très simple, la moyenne des 10 dernières années.
+
+1. **Les modèles n'apportent presque rien.** Régression linéaire et Random Forest,
+   avec ou sans indices océaniques, ne font pas mieux que des références simples. Pour le
+   cumul annuel à Ouagadougou, l'erreur moyenne est de 134 mm avec la meilleure
+   régression, contre 113 mm avec la moyenne des 10 dernières années.
+2. **El Niño a un effet réel, mais trop faible pour prévoir.** Sur 70 ans, les années
+   El Niño tendent à être plus sèches au Sahel central (corrélation de -0,34 à
+   -0,41 d'une année à l'autre). Même un El Niño parfaitement prévu ne réduirait
+   pas l'erreur des modèles testés.
+3. **Les pluies ont augmenté après 2010, surtout par retour à la normale.** Elles
+   remontent après la sécheresse des années 1970-1980, sans retrouver le niveau
+   des années 1950.
+4. **Des modèles climatiques complets font à peine mieux.** Les prévisions
+   saisonnières NMME réduisent l'erreur de 1 à 3 mm sur environ 40 mm, un gain non
+   établi statistiquement.
+5. **La méthode d'évaluation change tout.** Avec si peu d'années, le R² d'un même
+   modèle va de -0,69 à 0,49 selon le découpage aléatoire (90 % des tirages). Chaque
+   année est donc prédite à partir des seules années précédentes.
+
+**Données :** NASA POWER, CHIRPS, GPCC, CRU, une station au sol et les prévisions
+NMME, de 1951 à 2025 selon les sources. **Outils :** Python, pandas, scikit-learn,
+SciPy, Matplotlib.
+
 ## Contexte
 Projet exploratoire visant à prédire le cumul pluviométrique annuel 
 à Ouagadougou (Burkina Faso) à partir de données climatiques historiques,
@@ -41,6 +71,7 @@ dans le cadre d'un apprentissage autodidacte en data science.
 | Modèle | MAE chronologique (mm) | R² chronologique | MAE leave-one-out (mm) | R² leave-one-out |
 |---|---|---|---|---|
 | Moyenne naïve | 150 | -0,33 | 123 | -0,05 |
+| Moyenne des 10 dernières années | 113 | 0,19 | – | – |
 | Régression linéaire | 134 | -0,11 | 108 | 0,15 |
 | Régression linéaire + ENSO | 134 | -0,13 | 108 | 0,12 |
 | Random Forest | 144 | -0,27 | 131 | -0,21 |
