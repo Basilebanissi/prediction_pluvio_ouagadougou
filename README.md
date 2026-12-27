@@ -26,6 +26,10 @@ bat nettement une référence très simple, la moyenne des 10 dernières années
    modèle va de -0,69 à 0,49 selon le découpage aléatoire (90 % des tirages). Chaque
    année est donc prédite à partir des seules années précédentes.
 
+![Pluie de juin à septembre au Sahel central depuis 1951 : baisse jusqu'aux années 1980, puis remontée](images/pluie_sahel_depuis_1951.png)
+
+*Pluie de juin à septembre au Sahel central depuis 1951, selon trois sources.*
+
 **Données :** NASA POWER, CHIRPS, GPCC, CRU, une station au sol et les prévisions
 NMME, de 1951 à 2025 selon les sources. **Outils :** Python, pandas, scikit-learn,
 SciPy, Matplotlib.
@@ -98,6 +102,8 @@ Hausse moyenne entre 1981-2010 et 2011-2024, de juin à septembre :
 La hausse apparaît dans les trois sources, mais son ampleur est incertaine et
 NASA POWER la surestime peut-être. La station ne transmet qu'environ un jour sur
 deux, d'où la comparaison sur les seuls jours mesurés.
+
+![Cumul de juin à septembre à Ouagadougou selon NASA POWER et CHIRPS](images/nasa_power_et_chirps.png)
 
 ### Prévision du cumul de juin à septembre
 
@@ -185,6 +191,8 @@ Validation chronologique à partir de 2001 :
 | 10 ans + NMME mensuel | 39 | 0,07 | 43 | 0,05 |
 | 10 ans + NMME saisonnier | 38 | 0,13 | 43 | 0,07 |
 
+![Indice NMME de début juin et pluie observée au Sahel central](images/previsions_nmme.png)
+
 **NMME capte la remontée des pluies, mais mal les variations d'une année à
 l'autre** : avec CRU, la corrélation passe de 0,42 à 0,15 une fois la tendance
 retirée (indice mensuel). Le gain sur la moyenne des 10 dernières années est de
@@ -220,6 +228,7 @@ dans cette zone, pas seulement de la simplicité des modèles de ce projet.
 - `data/nasa_power_sahel_central_1981_2024.csv` : pluies mensuelles NASA POWER du Sahel central
 - `data/sahel_central_gpcc_cru_1951_2024.csv` : pluies mensuelles GPCC et CRU du Sahel central
 - `data/nmme_juin_sahel_central_1982_2025.csv` : prévisions NMME de début juin sur le Sahel central
+- `images/` : graphiques du README, extraits du notebook
 - `requirements.txt` : dépendances
 - `README.md` : ce fichier
 
